@@ -2,6 +2,7 @@ import express from "express";
 import cors from "cors";
 import path from "path";
 import { fileURLToPath } from "url";
+import matchRoutes from "./routes/matchRoutes.js";
 
 const app = express();
 
@@ -15,6 +16,8 @@ app.get("/api/health", (req, res) => {
     status: "ok",
   });
 });
+
+app.use("/api/matches", matchRoutes);
 
 const currentFolder = path.dirname(fileURLToPath(import.meta.url));
 

@@ -1,0 +1,91 @@
+import Ball from "../models/Ball.js";
+import Match from "../models/Match.js";
+import TEAMS from "./teams.js";
+import { applyBall, startState } from "../services/scoreService.js";
+import { broadcast } from "../sockets/hub.js";
+import toPublic from "../utils/toPublic.js";
+
+const MATCH_ID = "demo";
+const OUTCOMES = [
+  ...[0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 2, 2, 3, 4, 4, 6].map((runs) => ({
+    runs,
+  })),
+  { type: "wicket" },
+  { type: "wide" },
+  { type: "noball" },
+  { type: "bye", runs: 1 },
+  { type: "legbye", runs: 1 },
+];
+
+// Cache the latest saved ball
+let last = null;
+
+async function bowlOneBall() {
+  // Fetch from database only when cache is empty
+  if (!last) {
+    last = await Ball.findOne({ matchId: MATCH_ID }).sort({ seq: -1 }).lean();
+  }
+
+  const state = last ? last.nextState : startState();
+  const batting = TEAMS[state.innings - 1];
+  const bowling = TEAMS[2 - state.innings];
+
+  const outcome = OUTCOMES[Math.floor(Math.random() * OUTCOMES.length)];
+  const { ball, nextState } = applyBall(state, outcome);
+
+  const saved = await Ball.create({
+    ...ball,
+    matchId: MATCH_ID,
+    seq: last ? last.seq + 1 : 1,
+    battingTeam: batting.name,
+    batter: batting.players[state.striker],
+    bowler: bowling.players[10 - ((ball.over - 1) % 5)],
+    nextState,
+  });
+
+  // Update cache immediately after saving
+  last = saved.toObject();
+
+  broadcast(MATCH_ID, toPublic(saved.toObject()));
+
+  // Keep only recent games so the free database doesn't fill up
+  if (nextState.gameNo > state.gameNo) {
+    Ball.deleteMany({
+      matchId: MATCH_ID,
+      gameNo: { $lt: nextState.gameNo - 10 },
+    }).catch((error) => {
+      console.error("Cleanup failed:", error.message);
+    });
+  }
+}
+
+export async function startSimulator() {
+  await Match.updateOne(
+    { matchId: MATCH_ID },
+    { title: "Mumbai Mavericks vs Delhi Dynamos" },
+    { upsert: true },
+  );
+
+  const loop = async () => {
+    const startedAt = Date.now();
+
+    try {
+      await bowlOneBall();
+    } catch (error) {
+      console.error("Simulator error:", error.message);
+
+      // Reload latest ball from database on next attempt
+      last = null;
+    }
+
+    const elapsed = Date.now() - startedAt;
+
+    if (elapsed > 3000) {
+      console.warn(`Slow ball: ${elapsed} ms`);
+    }
+
+    setTimeout(loop, Math.max(0, 2000 - elapsed));
+  };
+
+  loop();
+}
