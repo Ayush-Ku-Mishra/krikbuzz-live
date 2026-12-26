@@ -1,11 +1,15 @@
+import { useAuth } from "./context/AuthContext";
+import AuthForm from "./components/AuthForm";
+import AccountBar from "./components/AccountBar";
 
-function App() {
-    return (
-        <div>
-            <h1>Krikbuzz Live</h1>
-            <p>Live Cricket. Real-Time Action.</p>
-        </div>
-    );
+export default function App() {
+  const { user, loading } = useAuth();
+  if (loading) return <p>Loading...</p>;
+
+  return (
+    <main>
+      <h1>Krikbuzz Live</h1>
+      {user ? <AccountBar /> : <AuthForm />}
+    </main>
+  );
 }
-
-export default App;
