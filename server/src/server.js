@@ -24,11 +24,11 @@ const startServer = async () => {
   // Start WebSocket server
   startHub(server);
 
-  // Recover predictions missed during previous server shutdown
-  await scorePending("demo");
-
-  // Start cricket match simulator
-  await startSimulator();
+  // Only one instance may run the simulator
+  if (process.env.RUN_SIMULATOR !== "false") {
+    await scorePending("demo");
+    await startSimulator();
+  }
 };
 
 startServer();

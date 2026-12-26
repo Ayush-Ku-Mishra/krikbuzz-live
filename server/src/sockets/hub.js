@@ -1,6 +1,7 @@
 import { WebSocketServer } from "ws";
 import Ball from "../models/Ball.js";
 import toPublic from "../utils/toPublic.js";
+import { startBus, publish } from "./bus.js";
 
 let wss;
 
@@ -18,7 +19,8 @@ const sendBall = (socket, ball) => {
   send(socket, ball);
 };
 
-export function broadcast(matchId, message) {
+// Send to the fans connected to this instance
+function deliver(matchId, message) {
   wss?.clients.forEach((socket) => {
     if (socket.matchId !== matchId) return;
 
@@ -33,9 +35,38 @@ export function broadcast(matchId, message) {
   });
 }
 
-// Check whether a match has connected WebSocket clients
-export const hasWatchers = (matchId) =>
+export function broadcast(matchId, message) {
+  if (!publish({ kind: "client", matchId, message })) {
+    deliver(matchId, message);
+  }
+}
+
+const seenElsewhere = {};
+let openOverHandler = () => {};
+
+export const onOpenOver = (handler) => (openOverHandler = handler);
+
+export const shareOpenOver = (open) => publish({ kind: "open", open });
+
+function receive({ kind, matchId, message, open }) {
+  if (kind === "client") deliver(matchId, message);
+
+  if (kind === "watching") {
+    seenElsewhere[matchId] = Date.now();
+  }
+
+  if (kind === "open") {
+    openOverHandler(open);
+  }
+}
+
+const hasLocalWatchers = (matchId) =>
   [...(wss?.clients || [])].some((s) => s.matchId === matchId);
+
+// Fans may be connected to this instance or another one
+export const hasWatchers = (matchId) =>
+  hasLocalWatchers(matchId) ||
+  Date.now() - (seenElsewhere[matchId] || 0) < 15000;
 
 export function startHub(server) {
   wss = new WebSocketServer({
@@ -103,6 +134,16 @@ export function startHub(server) {
   wss.on("close", () => {
     clearInterval(heartbeat);
   });
+
+  // Start Redis message bus
+  startBus(receive).catch((e) => console.error("Redis:", e.message));
+
+  // Tell other instances that fans are watching here
+  setInterval(() => {
+    if (hasLocalWatchers("demo")) {
+      publish({ kind: "watching", matchId: "demo" });
+    }
+  }, 5000);
 
   return wss;
 }

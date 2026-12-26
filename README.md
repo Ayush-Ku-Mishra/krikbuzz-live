@@ -70,6 +70,10 @@ The live integration tests require a running backend and database.
 
 In two runs, 50 of 50 clients received every ball in order, the worst gap between clients was 310 ms, and replay of 20 missed balls was correct.
 
+## Scaling
+
+**Scaling (Redis pub/sub):** Set `REDIS_URL`, run one instance normally and a second with `PORT=5001 RUN_SIMULATOR=false`. The live deployment runs one instance without Redis. Rate limits are still counted per instance.
+
 ## Feature Status
 
 | Feature                                  | Status           |
@@ -83,7 +87,7 @@ In two runs, 50 of 50 clients received every ball in order, the worst gap betwee
 | AI commentary                            | Done             |
 | Ask the Match                            | Done             |
 | Responsive interface                     | Done             |
-| Redis scaling                            | Not built        |
+| Redis scaling (Pub/Sub)                  | Done             |
 | AI innings summary                       | Not built        |
 | Push notifications and PWA               | Not built        |
 | Voice-based Ask the Match                | Not built        |

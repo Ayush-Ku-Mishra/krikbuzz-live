@@ -1,6 +1,6 @@
 import Ball from "../models/Ball.js";
 import Prediction from "../models/Prediction.js";
-import { broadcast } from "../sockets/hub.js";
+import { broadcast, onOpenOver, shareOpenOver } from "../sockets/hub.js";
 
 export const BUCKETS = ["0-5", "6-10", "11+"];
 
@@ -44,8 +44,14 @@ let open = null;
 
 export const getOpenOver = () => open;
 
-export const updateOpenOver = (ball, nextState) =>
-  (open = nextOpenOver(ball, nextState));
+export const updateOpenOver = (ball, nextState) => {
+  open = nextOpenOver(ball, nextState);
+  shareOpenOver(open);
+  return open;
+};
+
+// instances without the simulator learn the open over from Redis
+onOpenOver((value) => (open = value));
 
 // Calculate points for a completed over
 export async function scoreOver({ matchId, gameNo, innings, over }) {
