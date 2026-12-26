@@ -2,10 +2,24 @@ import { useEffect, useState } from "react";
 import { api } from "../api";
 
 export default function useMatchSocket(matchId) {
-  const [balls, setBalls] = useState([]);
+  const [balls, setBalls] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem("scorecard")) || [];
+    } catch {
+      return [];
+    }
+  });
+
   const [status, setStatus] = useState("loading");
   const [scored, setScored] = useState(0);
   const [liveChat, setLiveChat] = useState([]);
+
+  // Keep the latest scorecard for offline use
+  useEffect(() => {
+    if (balls.length) {
+      localStorage.setItem("scorecard", JSON.stringify(balls));
+    }
+  }, [balls]);
 
   useEffect(() => {
     let socket, retryTimer, silenceTimer;
