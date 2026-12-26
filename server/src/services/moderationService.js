@@ -2,7 +2,7 @@ import { askAI } from "./aiService.js";
 
 // catches obvious abuse even when the AI is unavailable
 const BAD_WORDS =
-  /\b(fuck\w*|bitch|bastard|asshole|idiot|moron|chutiya|madarchod|bhenchod)\b/i;
+  /\b(f+u+c+k\w*|bitch\w*|bastard|asshole|idiot|moron|chutiya|gandu|harami|bhosdi\w*|ma+d[aeo]?r ?cho+d\w*|be?h[ae]?n ?cho+d\w*|(you|u) (are |r )?stupid|kill yourself)\b/i;
 
 export async function isAbusive(text) {
   if (BAD_WORDS.test(text)) return true;
