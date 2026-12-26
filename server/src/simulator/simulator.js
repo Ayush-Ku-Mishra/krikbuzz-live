@@ -4,6 +4,7 @@ import TEAMS from "./teams.js";
 import { applyBall, startState } from "../services/scoreService.js";
 import { broadcast } from "../sockets/hub.js";
 import { addCommentary } from "../services/commentaryService.js";
+import { updateOpenOver, scoreOver } from "../services/predictionService.js";
 import toPublic from "../utils/toPublic.js";
 
 const MATCH_ID = "demo";
@@ -37,6 +38,9 @@ async function bowlOneBall() {
 
   const { ball, nextState } = applyBall(state, outcome);
 
+  // Lock the previous over and open the next prediction over
+  updateOpenOver(ball, nextState);
+
   const saved = await Ball.create({
     ...ball,
     matchId: MATCH_ID,
@@ -52,6 +56,17 @@ async function bowlOneBall() {
 
   // Broadcast ball to connected fans
   broadcast(MATCH_ID, toPublic(saved.toObject()));
+
+  // Score the completed over in the background
+  const overEnded =
+    (ball.isLegal && ball.legalBalls % 6 === 0) ||
+    nextState.innings !== state.innings;
+
+  if (overEnded) {
+    scoreOver(saved.toObject()).catch((e) =>
+      console.error("Scoring:", e.message),
+    );
+  }
 
   // Generate commentary in the background (don't delay the next ball)
   addCommentary(saved.toObject()).catch((e) =>

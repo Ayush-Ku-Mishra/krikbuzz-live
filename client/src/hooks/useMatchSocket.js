@@ -4,6 +4,8 @@ import { api } from "../api";
 export default function useMatchSocket(matchId) {
   const [balls, setBalls] = useState([]);
   const [status, setStatus] = useState("loading");
+  const [scored, setScored] = useState(0);
+  const [liveChat, setLiveChat] = useState([]);
 
   useEffect(() => {
     let socket, retryTimer, silenceTimer;
@@ -77,6 +79,16 @@ export default function useMatchSocket(matchId) {
           );
         }
 
+        // Handle leaderboard updates
+        if (message.type === "leaderboard") {
+          return setScored((n) => n + 1);
+        }
+
+        // Handle live chat messages
+        if (message.type === "chat") {
+          return setLiveChat((old) => [...old, message.message].slice(-50));
+        }
+
         // Ignore messages that aren't ball updates
         if (message.type !== "ball") return;
 
@@ -122,5 +134,5 @@ export default function useMatchSocket(matchId) {
     };
   }, [matchId]);
 
-  return { balls, status };
+  return { balls, status, scored, liveChat };
 }

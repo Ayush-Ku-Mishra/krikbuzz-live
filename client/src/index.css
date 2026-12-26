@@ -86,3 +86,8 @@ button:disabled {
   padding: 8px 0;
   border-bottom: 1px solid #334155;
 }
+
+button[aria-pressed="true"] {
+  outline: 3px solid #facc15;
+  opacity: 1;
+}

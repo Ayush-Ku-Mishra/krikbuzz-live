@@ -5,6 +5,7 @@ import connectDB from "./config/db.js";
 import { startHub } from "./sockets/hub.js";
 import { startSimulator } from "./simulator/simulator.js";
 import { seedAdmin } from "./services/authService.js";
+import { scorePending } from "./services/predictionService.js";
 
 const PORT = process.env.PORT || 5000;
 
@@ -22,6 +23,9 @@ const startServer = async () => {
 
   // Start WebSocket server
   startHub(server);
+
+  // Recover predictions missed during previous server shutdown
+  await scorePending("demo");
 
   // Start cricket match simulator
   await startSimulator();

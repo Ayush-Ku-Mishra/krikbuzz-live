@@ -25,6 +25,17 @@ export async function askAI(system, user, json = false) {
   }
 
   const data = await res.json();
+
+  // Treat Gemini safety blocks as blocked content
+  if (
+    data.promptFeedback?.blockReason ||
+    data.candidates?.[0]?.finishReason === "SAFETY"
+  ) {
+    throw Object.assign(new Error("Blocked by Gemini"), {
+      blocked: true,
+    });
+  }
+
   const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
 
   if (!text) throw new Error("Gemini returned no text");
