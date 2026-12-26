@@ -6,6 +6,7 @@ import { broadcast } from "../sockets/hub.js";
 import toPublic from "../utils/toPublic.js";
 
 const MATCH_ID = "demo";
+
 const OUTCOMES = [
   ...[0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 2, 2, 3, 4, 4, 6].map((runs) => ({
     runs,
@@ -27,10 +28,12 @@ async function bowlOneBall() {
   }
 
   const state = last ? last.nextState : startState();
+
   const batting = TEAMS[state.innings - 1];
   const bowling = TEAMS[2 - state.innings];
 
   const outcome = OUTCOMES[Math.floor(Math.random() * OUTCOMES.length)];
+
   const { ball, nextState } = applyBall(state, outcome);
 
   const saved = await Ball.create({
@@ -46,6 +49,7 @@ async function bowlOneBall() {
   // Update cache immediately after saving
   last = saved.toObject();
 
+  // Broadcast ball to connected fans
   broadcast(MATCH_ID, toPublic(saved.toObject()));
 
   // Keep only recent games so the free database doesn't fill up
@@ -57,6 +61,23 @@ async function bowlOneBall() {
       console.error("Cleanup failed:", error.message);
     });
   }
+
+  // Return the newly generated ball
+  return toPublic(last);
+}
+
+// Queue to prevent simultaneous ball generation
+let queue = Promise.resolve();
+
+// Generate one ball at a time
+export function bowlNext() {
+  const result = queue.then(bowlOneBall);
+
+  queue = result.catch(() => {
+    last = null;
+  });
+
+  return result;
 }
 
 export async function startSimulator() {
@@ -70,11 +91,9 @@ export async function startSimulator() {
     const startedAt = Date.now();
 
     try {
-      await bowlOneBall();
+      await bowlNext();
     } catch (error) {
       console.error("Simulator error:", error.message);
-
-      // Reload latest ball from database on next attempt
       last = null;
     }
 
