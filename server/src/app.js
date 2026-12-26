@@ -6,6 +6,8 @@ import { fileURLToPath } from "url";
 import matchRoutes from "./routes/matchRoutes.js";
 import authRoutes from "./routes/authRoutes.js";
 
+import Match from "./models/Match.js";
+
 const app = express();
 
 // Trust proxy (required for real visitor IP behind Render)
@@ -20,6 +22,11 @@ app.get("/api/health", (req, res) => {
   res.status(200).json({
     status: "ok",
   });
+});
+
+app.get("/api/matches/:id/summary", async (req, res) => {
+  const match = await Match.findOne({ matchId: req.params.id }).lean();
+  res.json({ summary: match?.summary ?? null });
 });
 
 // API Routes

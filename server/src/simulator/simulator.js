@@ -6,6 +6,7 @@ import { broadcast } from "../sockets/hub.js";
 import { addCommentary } from "../services/commentaryService.js";
 import { updateOpenOver, scoreOver } from "../services/predictionService.js";
 import toPublic from "../utils/toPublic.js";
+import { summarizeInnings } from "../services/summaryService.js";
 
 const MATCH_ID = "demo";
 
@@ -65,6 +66,12 @@ async function bowlOneBall() {
   if (overEnded) {
     scoreOver(saved.toObject()).catch((e) =>
       console.error("Scoring:", e.message),
+    );
+  }
+
+  if (nextState.innings !== state.innings) {
+    summarizeInnings(saved.toObject()).catch((e) =>
+      console.error("Summary:", e.message),
     );
   }
 

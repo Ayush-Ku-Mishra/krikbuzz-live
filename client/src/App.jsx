@@ -11,6 +11,7 @@ import Predictions from "./components/Predictions";
 import Leaderboard from "./components/Leaderboard";
 import Chat from "./components/Chat";
 import { useAuth } from "./context/AuthContext";
+import InningsSummary from "./components/InningsSummary";
 
 const getPage = () => location.hash.slice(1) || "home";
 
@@ -60,6 +61,7 @@ export default function App() {
       <div className="grid grid-cols-1 items-start gap-3 lg:grid-cols-2">
         <div className="min-w-0 space-y-3">
           <Scoreboard balls={balls} />
+          <InningsSummary innings={`${last.gameNo}-${last.innings}`} />
           {user ? <AskBox /> : loginPrompt}
         </div>
         <BallFeed balls={balls} />
