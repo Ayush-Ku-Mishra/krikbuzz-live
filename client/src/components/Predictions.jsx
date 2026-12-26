@@ -30,16 +30,18 @@ export default function Predictions({ ball }) {
     load();
   }
 
-  if (!data.open) return <p>{error || "Loading predictions..."}</p>;
+  if (!data.open)
+    return <p className="card">{error || "Loading predictions..."}</p>;
 
   return (
     <section className="card">
-      <h2>
+      <h2 className="text-lg font-bold">
         Predict over {data.open.over} (innings {data.open.innings})
       </h2>
       {["0-5", "6-10", "11+"].map((b) => (
         <button
           key={b}
+          className="btn mr-2 mt-3 aria-pressed:opacity-100 aria-pressed:outline-3 aria-pressed:outline-gold"
           onClick={() => pick(b)}
           disabled={!!data.mine}
           aria-pressed={data.mine === b}
@@ -47,7 +49,9 @@ export default function Predictions({ ball }) {
           {b} runs
         </button>
       ))}
-      <p role="status">{error || (data.mine && `Your pick: ${data.mine}`)}</p>
+      <p role="status" className="mt-3">
+        {error || (data.mine && `Your pick: ${data.mine}`)}
+      </p>
     </section>
   );
 }

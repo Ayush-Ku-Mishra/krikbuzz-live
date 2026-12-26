@@ -18,17 +18,20 @@ export default function AskBox() {
   }
 
   return (
-    <form className="card" onSubmit={handleSubmit}>
-      <label>
-        Ask the match{" "}
+    <form className="card space-y-3" onSubmit={handleSubmit}>
+      <label className="block">
+        Ask the match
         <input
+          className="field"
           name="question"
           placeholder="Who is the top scorer?"
           maxLength={200}
           required
         />
       </label>
-      <button disabled={busy}>{busy ? "Thinking..." : "Ask"}</button>
+      <button className="btn" disabled={busy}>
+        {busy ? "Thinking..." : "Ask"}
+      </button>
       <p role="status">{answer}</p>
     </form>
   );

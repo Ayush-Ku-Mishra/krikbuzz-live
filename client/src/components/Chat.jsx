@@ -1,22 +1,24 @@
 import { useEffect, useState } from "react";
 import { api } from "../api";
 import { useAuth } from "../context/AuthContext";
+import Spinner from "./Spinner";
 
 export default function Chat({ liveChat, status }) {
   const { user } = useAuth();
-  const [history, setHistory] = useState([]);
+  const [history, setHistory] = useState(null);
   const [error, setError] = useState("");
 
-  // reload after a reconnect, so missed messages appear
   useEffect(() => {
     if (status === "live")
       api("/matches/demo/chat")
         .then((d) => setHistory(d.messages))
-        .catch(() => {});
+        .catch(() => setHistory([]));
   }, [status]);
 
   const messages = [
-    ...new Map([...history, ...liveChat].map((m) => [m.id, m])).values(),
+    ...new Map(
+      [...(history || []), ...liveChat].map((m) => [m.id, m]),
+    ).values(),
   ].slice(-50);
 
   async function send(e) {
@@ -33,26 +35,39 @@ export default function Chat({ liveChat, status }) {
 
   return (
     <section className="card">
-      <h2>Fan chat</h2>
-      {messages.length === 0 && <p>No messages yet.</p>}
-      <ul className="feed">
+      <h2 className="text-lg font-bold">Fan chat</h2>
+      {!history && <Spinner />}
+      {history && messages.length === 0 && (
+        <p className="mt-2 text-white/60">No messages yet.</p>
+      )}
+      <ul className="scroll my-3 max-h-[55vh] space-y-2 pr-1">
         {[...messages].reverse().map((m) => (
-          <li key={m.id}>
-            <strong>{m.name}</strong> {m.text}
+          <li
+            key={m.id}
+            className="rounded-2xl bg-white/5 p-3 [overflow-wrap:anywhere]"
+          >
+            <strong className="text-accent">{m.name}</strong> {m.text}
           </li>
         ))}
       </ul>
       {user ? (
         <form onSubmit={send}>
-          <label>
-            Message <input name="text" maxLength={200} required />
+          <label className="block">
+            Message{" "}
+            <input className="field" name="text" maxLength={200} required />
           </label>
-          <button>Send</button>
+          <button className="btn mt-2">Send</button>
         </form>
       ) : (
-        <p>Log in to chat.</p>
+        <a href="#profile" className="text-accent">
+          Log in to chat
+        </a>
       )}
-      {error && <p role="alert">{error}</p>}
+      {error && (
+        <p role="alert" className="mt-2 text-red-300">
+          {error}
+        </p>
+      )}
     </section>
   );
 }
