@@ -1,68 +1,131 @@
-# Krikbuzz Live
+# 🏏 Krikbuzz Live
 
-A mobile-first live cricket match centre with ball-by-ball scores, predictions, leaderboard, fan chat and AI.
+A mobile-first live cricket match centre featuring ball-by-ball scores, match predictions, leaderboards, fan chat and AI-powered cricket insights.
 
-**Live:** https://krikbuzz-live-7ndp.onrender.com
+🔗 **Live Demo:** https://krikbuzz-live-7ndp.onrender.com
 
-## Test logins
+## Test Accounts
 
-| Role  | Email               | Password |
-| ----- | ------------------- | -------- |
-| Fan   | FILL                | FILL     |
-| Admin | admin@krikbuzz.test | FILL     |
+| Role  | Email                  | Password     |
+| ----- | ---------------------- | ------------ |
+| Fan   | fan@krikbuzz.test      | FanDemo@2026 |
+| Admin | amishra59137@gmail.com | Ram@123      |
 
-## Stack
+## 🛠️ Tech Stack
 
-React (Vite), Tailwind CSS, Node.js, Express, WebSocket (`ws`), MongoDB Atlas (Mongoose), JWT, Firebase Authentication (Google login), Gemini API, Redis (optional), Render.
+| Category       | Technologies                                |
+| -------------- | ------------------------------------------- |
+| Frontend       | React, Vite, Tailwind CSS                   |
+| Backend        | Node.js, Express.js                         |
+| Real-time      | WebSocket (`ws`)                            |
+| Database       | MongoDB Atlas, Mongoose                     |
+| Authentication | JWT, Firebase Authentication (Google Login) |
+| AI             | Google Gemini API                           |
+| Pub/Sub        | Redis (optional)                            |
+| Deployment     | Render                                      |
 
-## Setup
+## 🚀 Getting Started
 
-Requires Node.js 20.19+ and a MongoDB connection string.
+### Prerequisites
 
-1. `git clone https://github.com/Ayush-Ku-Mishra/krikbuzz-live`
-2. `cd krikbuzz-live`
-3. Copy `server/.env.example` to `server/.env` and `client/.env.example` to `client/.env`, then fill them in. `REDIS_URL` is optional.
-4. `npm run build`
-5. `npm start` (port 5000 by default)
+- Node.js 20.19 or later
+- A MongoDB connection string
+- Git
 
-For frontend development, keep the backend running and use `npm run dev --prefix client`.
+### Installation
 
-## Tests
+1. Clone the repository and enter it:
 
-Run `node --test` inside `server`. The live tests need a running server and database.
+   ```bash
+   git clone https://github.com/Ayush-Ku-Mishra/krikbuzz-live.git
+   cd krikbuzz-live
+   ```
 
-**Load test (live link):** `node server/scripts/loadtest.mjs`. In two runs, 50 of 50 clients received every ball in order, the worst gap between clients was 310 ms, and replay of 20 missed balls was correct.
+2. Copy `server/.env.example` to `server/.env` and `client/.env.example` to `client/.env`, then fill in the values. Redis is optional.
 
-## Scaling with Redis
+3. Install dependencies and build the frontend:
 
-Set `REDIS_URL`, run one instance normally and a second with `PORT=5001 RUN_SIMULATOR=false`. The live deployment runs one instance without Redis. Rate limits are counted per instance.
+   ```bash
+   npm run build
+   ```
 
-## Feature status
+4. Start the application (port 5000 by default):
 
-| Feature                                      | Status                    |
-| -------------------------------------------- | ------------------------- |
-| Email/password auth with fan and admin roles | Done                      |
-| Google login                                 | Done                      |
-| Ball storage and scoreboard                  | Done                      |
-| WebSocket live feed and reconnect replay     | Done                      |
-| Over predictions and leaderboard             | Done                      |
-| Chat rate limiting and moderation            | Done                      |
-| AI commentary and Ask the match              | Done                      |
-| Responsive interface                         | Done                      |
-| AI innings summary                           | Done                      |
-| Redis pub/sub across 2 instances             | Done (tested locally)     |
-| Offline scorecard (PWA)                      | Done                      |
-| Voice "Ask the match"                        | Done (supported browsers) |
-| Push notifications                           | Not built                 |
+   ```bash
+   npm start
+   ```
 
-## AI usage log
+### Frontend Development
 
-| Area                      | How AI (Claude) was used            | My part                                                              |
-| ------------------------- | ----------------------------------- | -------------------------------------------------------------------- |
-| Architecture              | Planned the structure               | Chose the stack, reviewed the plan                                   |
-| Backend and frontend code | Wrote first versions of much of it  | Integrated, tested and changed it                                    |
-| UI design                 | Wrote components from my references | Directed the design, adjusted layouts                                |
-| Debugging                 | Helped diagnose errors              | Reproduced and verified fixes                                        |
-| Review                    | Fixed issues I raised               | Raised byes/leg-byes, 3 s timing, multiple instances, state snapshot |
+Keep the backend running and execute:
 
-The app uses Gemini for commentary, innings summaries, question classification and chat moderation.
+```bash
+npm run dev --prefix client
+```
+
+## 🧪 Testing
+
+```bash
+cd server
+node --test
+```
+
+The live integration tests need a running server and database.
+
+### Load Testing
+
+Run from the project root against the deployed application:
+
+```bash
+node server/scripts/loadtest.mjs
+```
+
+Results from two runs:
+
+- 50 of 50 clients received every ball in the correct order
+- Worst observed gap between clients: 310 ms
+- Replay of 20 missed balls was correct
+
+## ⚡ Scaling with Redis
+
+Redis Pub/Sub connects multiple server instances. Set `REDIS_URL` for both, run the first normally, and start the second without the simulator (PowerShell, inside `server`):
+
+```powershell
+$env:PORT="5001"; $env:RUN_SIMULATOR="false"; node src/server.js
+```
+
+The live deployment runs a single instance without Redis. Rate limits are kept per instance.
+
+## 📋 Feature Status
+
+| Feature                                                | Status                       |
+| ------------------------------------------------------ | ---------------------------- |
+| Email/password authentication with fan and admin roles | ✅ Done                      |
+| Google authentication                                  | ✅ Done                      |
+| Ball storage and live scoreboard                       | ✅ Done                      |
+| WebSocket live feed and reconnect replay               | ✅ Done                      |
+| Over predictions and leaderboard                       | ✅ Done                      |
+| Chat rate limiting and moderation                      | ✅ Done                      |
+| AI commentary and Ask the Match                        | ✅ Done                      |
+| Responsive mobile-first interface                      | ✅ Done                      |
+| AI innings summary                                     | ✅ Done                      |
+| Redis Pub/Sub across two instances                     | ✅ Done (tested locally)     |
+| Offline scorecard (PWA)                                | ✅ Done                      |
+| Voice "Ask the Match"                                  | ✅ Done (supported browsers) |
+| Push notifications                                     | ⏳ Not built                 |
+
+## 🤖 AI Usage and Contributions
+
+AI tools (including Claude) were used as development assistants throughout the project.
+
+| Area                 | AI assistance                            | My contribution                                                                   |
+| -------------------- | ---------------------------------------- | --------------------------------------------------------------------------------- |
+| Architecture         | Planned the application structure        | Selected the stack and reviewed the plan                                          |
+| Backend and frontend | Wrote first versions of much of the code | Integrated, tested, modified and refined it                                       |
+| UI/UX design         | Built components from my references      | Directed the design and refined layouts                                           |
+| Debugging            | Helped diagnose errors                   | Reproduced issues and verified fixes                                              |
+| Code review          | Addressed the issues I raised            | Raised byes and leg-byes, 3-second timing, multiple instances and state snapshots |
+
+The application itself uses Gemini for commentary, innings summaries, question classification and chat moderation.
+
+See [ARCHITECTURE.md](ARCHITECTURE.md) for the design.
