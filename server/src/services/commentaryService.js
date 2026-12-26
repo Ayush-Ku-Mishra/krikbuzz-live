@@ -2,8 +2,13 @@ import Ball from "../models/Ball.js";
 import { askAI } from "./aiService.js";
 import { broadcast, hasWatchers } from "../sockets/hub.js";
 
+const BATCH_SIZE = 10;
+const DAILY_LIMIT = 300; // leaves the rest of the quota for Ask and moderation
+
 let queue = [];
 let pausedUntil = 0;
+let day = "";
+let calls = 0;
 
 const describe = (b) =>
   b.isWicket
@@ -12,16 +17,47 @@ const describe = (b) =>
       ? `${b.extraType}, ${b.extras} extra`
       : `${b.runs} runs`;
 
+function canUseAI(matchId) {
+  // Gemini's daily quota resets at midnight Pacific time
+  const today = new Date().toLocaleDateString("en-US", {
+    timeZone: "America/Los_Angeles",
+  });
+  if (today !== day) [day, calls] = [today, 0];
+  return (
+    hasWatchers(matchId) && Date.now() > pausedUntil && calls < DAILY_LIMIT
+  );
+}
+
+async function save(ball, line) {
+  let text = `${ball.bowler} to ${ball.batter}: ${describe(ball)}.`;
+  let source = "template";
+
+  // Reject any number that isn't part of a player's name.
+  if (
+    typeof line === "string" &&
+    !/\d/.test(line.replaceAll(ball.bowler, "").replaceAll(ball.batter, ""))
+  ) {
+    [text, source] = [line, "ai"];
+  }
+
+  await Ball.updateOne(
+    { _id: ball._id },
+    { commentary: text, commentarySource: source },
+  );
+  broadcast(ball.matchId, { type: "commentary", ballSeq: ball.seq, text });
+}
+
 export async function addCommentary(ball) {
   queue.push(ball);
-  if (queue.length < 5) return;
+  const useAI = canUseAI(ball.matchId);
+  if (useAI && queue.length < BATCH_SIZE) return;
 
   const batch = queue;
   queue = [];
-
   let lines = [];
 
-  if (hasWatchers(ball.matchId) && Date.now() > pausedUntil) {
+  if (useAI) {
+    calls++;
     try {
       const reply = await askAI(
         "For each ball, write one short, lively cricket commentary line using only its data. Invent nothing. Write no numbers. Reply as a JSON array of strings in the same order.",
@@ -34,50 +70,19 @@ export async function addCommentary(ball) {
         ),
         true,
       );
-
-      const cleaned = reply
-        .replace(/^```(?:json)?\s*/i, "")
-        .replace(/\s*```$/, "")
-        .replace(/^\[json\s*/i, "")
-        .trim();
-
-      const parsed = JSON.parse(cleaned);
-
-      if (Array.isArray(parsed) && parsed.length === batch.length) {
+      const parsed = JSON.parse(
+        reply
+          .replace(/^```(?:json)?\s*/i, "")
+          .replace(/\s*```$/, "")
+          .trim(),
+      );
+      if (Array.isArray(parsed) && parsed.length === batch.length)
         lines = parsed;
-      }
     } catch (error) {
       console.warn("Commentary:", error.message);
-
-      if (error.message.includes("429")) {
-        pausedUntil = Date.now() + 60000;
-      }
+      if (error.message.includes("429")) pausedUntil = Date.now() + 10 * 60000;
     }
   }
 
-  for (const [i, b] of batch.entries()) {
-    let text = `${b.bowler} to ${b.batter}: ${describe(b)}.`;
-    let source = "template";
-
-    const line = lines[i];
-
-    // Reject any number that isn't part of a player's name.
-    if (
-      typeof line === "string" &&
-      !/\d/.test(line.replaceAll(b.bowler, "").replaceAll(b.batter, ""))
-    ) {
-      [text, source] = [line, "ai"];
-    }
-
-    await Ball.updateOne(
-      { _id: b._id },
-      { commentary: text, commentarySource: source },
-    );
-
-    broadcast(b.matchId, {
-      type: "commentary",
-      ballSeq: b.seq,
-      text,
-    });
-  }
+  for (const [i, b] of batch.entries()) await save(b, lines[i]);
 }
