@@ -42,3 +42,47 @@ button:disabled {
 [role="alert"] {
   color: #fca5a5;
 }
+
+.card {
+  background: #1e293b;
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 16px;
+}
+.score {
+  font-size: 3rem;
+  font-weight: 700;
+  margin: 0;
+}
+.score small {
+  font-size: 1rem;
+  color: #94a3b8;
+}
+.over {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 0;
+  list-style: none;
+}
+.over li,
+.badge {
+  min-width: 36px;
+  padding: 6px;
+  border-radius: 999px;
+  background: #334155;
+  text-align: center;
+}
+.feed {
+  max-height: 360px;
+  overflow-y: auto;
+  padding: 0;
+  list-style: none;
+}
+.feed li {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px solid #334155;
+}

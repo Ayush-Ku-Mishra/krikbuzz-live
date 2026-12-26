@@ -1,15 +1,36 @@
 import { useAuth } from "./context/AuthContext";
+import useMatchSocket from "./hooks/useMatchSocket";
 import AuthForm from "./components/AuthForm";
 import AccountBar from "./components/AccountBar";
+import Scoreboard from "./components/Scoreboard";
+import BallFeed from "./components/BallFeed";
 
 export default function App() {
   const { user, loading } = useAuth();
-  if (loading) return <p>Loading...</p>;
+  const { balls, status } = useMatchSocket("demo");
 
   return (
     <main>
       <h1>Krikbuzz Live</h1>
-      {user ? <AccountBar /> : <AuthForm />}
+      <p role="status">
+        {
+          {
+            loading: "Loading match...",
+            live: "🔴 Live",
+            reconnecting: "Reconnecting...",
+            error: "Can't load the match. Retrying...",
+          }[status]
+        }
+      </p>
+      {balls.length > 0 ? (
+        <>
+          <Scoreboard balls={balls} />
+          <BallFeed balls={balls} />
+        </>
+      ) : (
+        status === "live" && <p>Waiting for the first ball...</p>
+      )}
+      {!loading && (user ? <AccountBar /> : <AuthForm />)}
     </main>
   );
 }
