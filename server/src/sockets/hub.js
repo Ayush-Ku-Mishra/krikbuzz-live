@@ -22,13 +22,20 @@ export function broadcast(matchId, message) {
   wss?.clients.forEach((socket) => {
     if (socket.matchId !== matchId) return;
 
+    // Send non-ball messages directly
+    if (message.type !== "ball") return send(socket, message);
+
     if (socket.waiting) {
-      socket.waiting.push(message); // Still replaying: hold it
+      socket.waiting.push(message);
     } else {
       sendBall(socket, message);
     }
   });
 }
+
+// Check whether a match has connected WebSocket clients
+export const hasWatchers = (matchId) =>
+  [...(wss?.clients || [])].some((s) => s.matchId === matchId);
 
 export function startHub(server) {
   wss = new WebSocketServer({

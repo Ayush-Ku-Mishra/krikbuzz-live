@@ -5,6 +5,7 @@ import {
   getBalls,
   getState,
   simulate,
+  ask,
 } from "../controllers/matchController.js";
 
 import { requireAuth, requireAdmin } from "../middleware/auth.js";
@@ -18,5 +19,7 @@ router.get("/:id/state", getState);
 
 // Protected admin route
 router.post("/:id/simulate", requireAuth, requireAdmin, simulate);
+
+router.post("/:id/ask", requireAuth, ask);
 
 export default router;

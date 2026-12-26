@@ -3,6 +3,7 @@ import Match from "../models/Match.js";
 import TEAMS from "./teams.js";
 import { applyBall, startState } from "../services/scoreService.js";
 import { broadcast } from "../sockets/hub.js";
+import { addCommentary } from "../services/commentaryService.js";
 import toPublic from "../utils/toPublic.js";
 
 const MATCH_ID = "demo";
@@ -51,6 +52,11 @@ async function bowlOneBall() {
 
   // Broadcast ball to connected fans
   broadcast(MATCH_ID, toPublic(saved.toObject()));
+
+  // Generate commentary in the background (don't delay the next ball)
+  addCommentary(saved.toObject()).catch((e) =>
+    console.error("Commentary:", e.message),
+  );
 
   // Keep only recent games so the free database doesn't fill up
   if (nextState.gameNo > state.gameNo) {

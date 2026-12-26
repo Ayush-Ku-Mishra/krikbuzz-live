@@ -21,6 +21,7 @@ const ballSchema = new mongoose.Schema(
     legalBalls: Number,
     target: Number,
     commentary: { type: String, default: "" },
+    commentarySource: String,
     nextState: Object, // what the simulator needs for the next ball
   },
   { timestamps: true },

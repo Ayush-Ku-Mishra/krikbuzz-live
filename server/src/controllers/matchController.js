@@ -2,6 +2,7 @@ import Match from "../models/Match.js";
 import Ball from "../models/Ball.js";
 import toPublic from "../utils/toPublic.js";
 import { bowlNext } from "../simulator/simulator.js";
+import { classify, buildAnswer } from "../services/askService.js";
 
 // Get all matches
 export async function getMatches(req, res) {
@@ -69,4 +70,22 @@ export async function simulate(req, res) {
   res.json({
     ball: await bowlNext(),
   });
+}
+
+export async function ask(req, res) {
+  const question = req.body?.question;
+  if (typeof question !== "string" || !question.trim() || question.length > 200)
+    return res
+      .status(400)
+      .json({ message: "Ask a question of up to 200 characters" });
+
+  const matchId = req.params.id;
+  const last = await Ball.findOne({ matchId }).sort({ seq: -1 }).lean();
+  if (!last) return res.json({ answer: "The match hasn't started yet." });
+
+  const { intent, player } = await classify(question);
+  const balls = await Ball.find({ matchId, gameNo: last.gameNo })
+    .sort({ seq: 1 })
+    .lean();
+  res.json({ answer: buildAnswer(intent, player, balls) });
 }

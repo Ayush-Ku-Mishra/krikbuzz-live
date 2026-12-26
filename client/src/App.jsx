@@ -4,6 +4,7 @@ import AuthForm from "./components/AuthForm";
 import AccountBar from "./components/AccountBar";
 import Scoreboard from "./components/Scoreboard";
 import BallFeed from "./components/BallFeed";
+import AskBox from "./components/AskBox";
 
 export default function App() {
   const { user, loading } = useAuth();
@@ -12,6 +13,7 @@ export default function App() {
   return (
     <main>
       <h1>Krikbuzz Live</h1>
+
       <p role="status">
         {
           {
@@ -22,14 +24,19 @@ export default function App() {
           }[status]
         }
       </p>
+
       {balls.length > 0 ? (
         <>
           <Scoreboard balls={balls} />
+
+          {user && <AskBox />}
+
           <BallFeed balls={balls} />
         </>
       ) : (
         status === "live" && <p>Waiting for the first ball...</p>
       )}
+
       {!loading && (user ? <AccountBar /> : <AuthForm />)}
     </main>
   );
