@@ -13,16 +13,16 @@ A mobile-first live cricket match centre featuring ball-by-ball scores, match pr
 
 ## 🛠️ Tech Stack
 
-| Category       | Technologies                                |
-| -------------- | ------------------------------------------- |
-| Frontend       | React, Vite, Tailwind CSS                   |
-| Backend        | Node.js, Express.js                         |
-| Real-time      | WebSocket (`ws`)                            |
-| Database       | MongoDB Atlas, Mongoose                     |
-| Authentication | JWT, Firebase Authentication (Google Login) |
-| AI             | Google Gemini API                           |
-| Pub/Sub        | Redis (optional)                            |
-| Deployment     | Render                                      |
+| Category       | Technologies                                                         |
+| -------------- | -------------------------------------------------------------------- |
+| Frontend       | React, Vite, Tailwind CSS                                            |
+| Backend        | Node.js, Express.js                                                  |
+| Real-time      | WebSocket (`ws`)                                                     |
+| Database       | MongoDB Atlas, Mongoose                                              |
+| Authentication | JWT, bcrypt password hashing, Firebase Authentication (Google Login) |
+| AI             | Google Gemini API                                                    |
+| Pub/Sub        | Redis (optional)                                                     |
+| Deployment     | Render                                                               |
 
 ## 🚀 Getting Started
 
@@ -116,7 +116,9 @@ The live deployment runs a single instance without Redis. Rate limits are kept p
 
 ## ⚠️ Known Limitations
 
-The app uses Gemini's free tier, which has a daily request limit that resets at midnight Pacific time (1:30 PM IST in December). If the limit is reached:
+The app uses Gemini's free tier. If the first model reaches its limit, it switches to a fallback model (Gemini 3.1 Flash Lite). Daily limits reset at midnight Pacific time (1:30 PM IST in December).
+
+If both models are unavailable:
 
 - Commentary and innings summaries use templates
 - Chat moderation uses the word list only, so some abusive messages may get through
