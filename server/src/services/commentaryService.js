@@ -69,6 +69,7 @@ export async function addCommentary(ball) {
           })),
         ),
         true,
+        20000,
       );
       const parsed = JSON.parse(
         reply
