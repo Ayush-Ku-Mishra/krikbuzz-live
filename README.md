@@ -6,10 +6,10 @@ A mobile-first live cricket match centre featuring ball-by-ball scores, match pr
 
 ## Test Accounts
 
-| Role  | Email                  | Password     |
-| ----- | ---------------------- | ------------ |
-| Fan   | fan@krikbuzz.test      | FanDemo@2026 |
-| Admin | amishra59137@gmail.com | Ram@123      |
+| Role  | Email               | Password     |
+| ----- | ------------------- | ------------ |
+| Fan   | fan@krikbuzz.test   | FanDemo@2026 |
+| Admin | admin@krikbuzz.test | Ram@123      |
 
 ## 🛠️ Tech Stack
 
