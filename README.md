@@ -114,6 +114,16 @@ The live deployment runs a single instance without Redis. Rate limits are kept p
 | Voice "Ask the Match"                                  | ✅ Done (supported browsers) |
 | Push notifications                                     | ⏳ Not built                 |
 
+## ⚠️ Known Limitations
+
+The app uses Gemini's free tier, which has a daily request limit that resets at midnight Pacific time (1:30 PM IST in December). If the limit is reached:
+
+- Commentary and innings summaries use templates
+- Chat moderation uses the word list only, so some abusive messages may get through
+- Ask the Match answers common questions by rules and refuses the rest
+
+Live scores, reconnect replay, predictions and the leaderboard do not depend on Gemini.
+
 ## 🤖 AI Usage and Contributions
 
 AI tools (including Claude) were used as development assistants throughout the project.
