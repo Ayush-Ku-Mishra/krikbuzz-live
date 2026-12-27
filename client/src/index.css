@@ -81,3 +81,11 @@ body {
     animation: none;
   }
 }
+
+@media (max-width: 1023px) {
+  .title-anim {
+    font-size: 2rem;
+    line-height: 1.1;
+    white-space: nowrap;
+  }
+}

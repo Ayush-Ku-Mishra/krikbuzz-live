@@ -81,11 +81,19 @@ export default function App() {
   } else if (page === "profile") {
     content = <Profile scored={scored} />;
   } else {
-    content = <Home balls={balls} scored={scored} waiting={waiting} />;
+    content = (
+      <Home
+        balls={balls}
+        scored={scored}
+        waiting={waiting}
+        liveChat={liveChat}
+        status={status}
+      />
+    );
   }
 
   return (
-    <div className="mx-auto w-full max-w-6xl">
+    <div className="w-full">
       <header className="flex items-center gap-3 px-2 py-3 lg:px-4">
         <a href="#home" className="text-xl font-black italic">
           KRIK<span className="text-accent">BUZZ</span>

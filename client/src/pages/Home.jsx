@@ -1,5 +1,27 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Leaderboard from "../components/Leaderboard";
+import BallFeed from "../components/BallFeed";
+import AskBox from "../components/AskBox";
+import InningsSummary from "../components/InningsSummary";
+import Predictions from "../components/Predictions";
+import Chat from "../components/Chat";
+import { useAuth } from "../context/AuthContext";
+
+const DESKTOP = "(min-width: 1024px)";
+
+// true on laptop screens, so phones never load the extra sections
+function useIsDesktop() {
+  const [isDesktop, setIsDesktop] = useState(() => matchMedia(DESKTOP).matches);
+
+  useEffect(() => {
+    const query = matchMedia(DESKTOP);
+    const update = () => setIsDesktop(query.matches);
+    query.addEventListener("change", update);
+    return () => query.removeEventListener("change", update);
+  }, []);
+
+  return isDesktop;
+}
 
 const Team = ({ name }) => (
   <div className="flex min-w-0 flex-col items-center gap-2 text-center text-sm">
@@ -13,14 +35,17 @@ const Team = ({ name }) => (
   </div>
 );
 
-export default function Home({ balls, scored, waiting }) {
+export default function Home({ balls, scored, waiting, liveChat, status }) {
   const last = balls.at(-1);
+  const { user } = useAuth();
+  const isDesktop = useIsDesktop();
   const [imageReady, setImageReady] = useState(false);
 
   return (
     <div className="grid grid-cols-1 items-start gap-3 lg:grid-cols-3">
+      {/* left 67% */}
       <div className="min-w-0 space-y-3 lg:col-span-2">
-        <section className="relative overflow-hidden rounded-3xl bg-black px-5 py-12 lg:py-20">
+        <section className="relative flex min-h-56 flex-col justify-end overflow-hidden rounded-3xl bg-black p-4 lg:aspect-[2/1] lg:p-6">
           {!imageReady && (
             <div
               aria-hidden="true"
@@ -35,17 +60,16 @@ export default function Home({ balls, scored, waiting }) {
             className={`absolute inset-0 size-full object-cover object-right transition-opacity duration-500 ${imageReady ? "opacity-100" : "opacity-0"}`}
           />
 
-          <div className="relative z-10 translate-y-9 sm:translate-y-5">
-            <h1 className="title-anim text-5xl font-black italic sm:text-6xl lg:text-8xl">
-              CRICKET
-            </h1>
-            <p className="rise relative mb-6 max-w-[60%] text-white/80">
-              Every ball, live. Predict, chat and ask.
-            </p>
-            <a
-              href="#live"
-              className="btn relative ml-auto block w-fit origin-right scale-90"
-            >
+          <div className="relative flex items-end justify-between gap-3">
+            <div className="min-w-0 -translate-y-11 lg:-translate-y-40">
+              <h1 className="title-anim text-5xl font-black italic sm:text-6xl lg:text-8xl">
+                CRICKET
+              </h1>
+              <p className="rise text-white/80">
+                Every ball, live. Predict, chat and ask.
+              </p>
+            </div>
+            <a href="#live" className="btn shrink-0">
               Watch live ›
             </a>
           </div>
@@ -83,9 +107,37 @@ export default function Home({ balls, scored, waiting }) {
         ) : (
           waiting
         )}
+
+        {isDesktop && last && (
+          <div className="grid grid-cols-2 items-start gap-3">
+            <div className="min-w-0">
+              <BallFeed balls={balls} />
+            </div>
+            <div className="min-w-0 space-y-3">
+              {user ? (
+                <>
+                  <Predictions ball={last} />
+                  <AskBox />
+                </>
+              ) : (
+                <a
+                  href="#profile"
+                  className="card block text-center text-accent"
+                >
+                  Log in to predict, chat and ask
+                </a>
+              )}
+              <InningsSummary innings={`${last.gameNo}-${last.innings}`} />
+            </div>
+          </div>
+        )}
       </div>
 
-      <Leaderboard scored={scored} />
+      {/* right 33% */}
+      <div className="min-w-0 space-y-3">
+        <Leaderboard scored={scored} />
+        {isDesktop && <Chat liveChat={liveChat} status={status} />}
+      </div>
     </div>
   );
 }
