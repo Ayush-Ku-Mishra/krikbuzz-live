@@ -70,6 +70,8 @@ cd server
 node --test
 ```
 
+**Contract test (live link):** `node server/scripts/contract.mjs` checks the required endpoints. All 11 checks passed. It creates a test user, prediction and chat message on each run.
+
 The live integration tests need a running server and database.
 
 ### Load Testing
